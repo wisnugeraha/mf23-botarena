@@ -42,6 +42,8 @@ export function createInput(canvas, hooks) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
+  // Losing focus mid-hold must not leave a key stuck down on return.
+  window.addEventListener('blur', () => { keys.clear(); input.mouseActiveUntil = 0; refresh(); });
   // Effective steering: keys win; otherwise a recently-moved mouse steers.
   input.effectiveSteer = () => input.steer !== 0 ? input.steer
     : (performance.now() < input.mouseActiveUntil ? input.mouseSteer : 0);

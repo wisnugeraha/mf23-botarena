@@ -41,6 +41,8 @@ export const ITEMS = {
   starfruit:{ label: 'STARFRUIT SURGE', icon: '⭐', blurb: 'fast + untouchable' },
 };
 export function itemWeights(position) {
+  // Guard against a stale/NaN standing: clamp to the 8-kart grid.
+  position = Number.isFinite(position) ? Math.min(8, Math.max(1, Math.round(position))) : 8;
   if (position <= 2) return [['shield', 4], ['peel', 4], ['pepper', 2], ['sprocket', 1]];
   if (position <= 5) return [['pepper', 4], ['sprocket', 3], ['shield', 2], ['peel', 2], ['starfruit', 1]];
   return [['starfruit', 3], ['pepper', 4], ['sprocket', 3], ['shield', 1]];
