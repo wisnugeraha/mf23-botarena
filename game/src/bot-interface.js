@@ -21,6 +21,7 @@ export function validateBid(rawBid, order, ownCapacity) {
   return { valid: true, bid: rawBid, reason: 'valid' };
 }
 export function clampBid(wanted, order, ownCapacity) {
+  if (!Number.isFinite(wanted)) return null; // NaN/Infinity from a bot formula means pass, never a NaN bid
   if (ownCapacity < order.size) return null;
   const lo = orderCost(order) + 1;
   if (lo > order.ceiling) return null; // no bid above cost exists: order can go to nobody

@@ -7,6 +7,10 @@ export function importDuelLogJson(text) {
   if (log?.format !== 'botarena-duel/v1') throw new Error('Not a botarena-duel/v1 log.');
   if (!Array.isArray(log.orders) || log.orders.length !== 30) throw new Error('Log must hold exactly 30 orders.');
   if (!Array.isArray(log.legs) || log.legs.length !== 2) throw new Error('Log must hold two playings (seats swapped).');
+  for (const leg of log.legs) {
+    if (!Array.isArray(leg?.entries) || leg.entries.length !== 30)
+      throw new Error('Each playing in the log must hold exactly 30 order entries.');
+  }
   const recomputed = hashDuelLog(log);
   return { log, hashOk: recomputed === log.hash, recomputedHash: recomputed };
 }

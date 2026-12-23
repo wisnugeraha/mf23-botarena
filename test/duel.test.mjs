@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import { playDuel, generateOrders, runRoundRobin, compareBotVersions, hashDuelLog } from '../game/src/duel-engine.js';
 import { BOT_REGISTRY, botById } from '../game/src/reference-bots.js';
-import { validateBid } from '../game/src/bot-interface.js';
+import { validateBid, clampBid } from '../game/src/bot-interface.js';
 import { exportDuelLogJson, importDuelLogJson } from '../game/src/duel-log-export-import.js';
 
 const orders = generateOrders('2026');
@@ -46,7 +46,14 @@ const cmp = compareBotVersions(botById('taktik-v1'), botById('taktik-v2'),
   ['sprint', 'marge', 'zufall-fix'].map(botById), ['11', '2026', '777']);
 assert.equal(cmp.rows.length, 9); assert.equal(cmp.diff, cmp.totalY - cmp.totalX);
 
+assert.equal(clampBid(NaN, { size: 1, ceiling: 28 }, 24), null, 'NaN wanted bid passes');
+assert.equal(clampBid(Infinity, { size: 1, ceiling: 28 }, 24), null, 'infinite wanted bid passes');
+
 const round = importDuelLogJson(exportDuelLogJson(log1));
 assert.ok(round.hashOk, 'export/import hash verifies');
+const truncated = JSON.parse(exportDuelLogJson(log1));
+truncated.legs[0].entries.pop();
+assert.throws(() => importDuelLogJson(JSON.stringify(truncated)), /30 order entries/,
+  'import rejects a playing with missing entries');
 console.log(`OK duel ${a.id} vs ${b.id} seed 2026 totals ${log1.totals[a.id]}-${log1.totals[b.id]} hash ${log1.hash}`);
 console.log(`OK leaderboard leader ${table[0].bot.id} ${table[0].points}pts; compare v2-v1 diff ${cmp.diff}, changed orders ${cmp.changedOrders.length}`);
